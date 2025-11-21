@@ -6,4 +6,6 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface LabelDao extends JpaRepository<Label,Integer> {
+    // 根据名称查询标签
+    Label findByName(String name);
 }
