@@ -80,7 +80,11 @@ public class PostsController extends BaseController {
             if (!type.equals("good") && !type.equals("top") && !type.equals(""))
                 return QuarkResult.error("类型错误!");
             Page<Posts> page = postsService.getPostsByPage(type, search, pageNo - 1, length);
-            return QuarkResult.ok(page.getContent(), page.getTotalElements(), page.getNumberOfElements());
+            // 过滤出审核通过的帖子
+            List<Posts> approvedPosts = page.getContent().stream()
+                    .filter(post -> post.getAuditStatus() == 1)
+                    .collect(java.util.stream.Collectors.toList());
+            return QuarkResult.ok(approvedPosts, approvedPosts.size(), approvedPosts.size());
 
         });
 
@@ -131,7 +135,11 @@ public class PostsController extends BaseController {
             Label label = labelService.findOne(labelid);
             if (label == null) return QuarkResult.error("标签不存在");
             Page<Posts> page = postsService.getPostsByLabel(label, pageNo - 1, length);
-            return QuarkResult.ok(page.getContent(), page.getTotalElements(), page.getNumberOfElements());
+            // 过滤出审核通过的帖子
+            List<Posts> approvedPosts = page.getContent().stream()
+                    .filter(post -> post.getAuditStatus() == 1)
+                    .collect(java.util.stream.Collectors.toList());
+            return QuarkResult.ok(approvedPosts, approvedPosts.size(), approvedPosts.size());
 
         });
 

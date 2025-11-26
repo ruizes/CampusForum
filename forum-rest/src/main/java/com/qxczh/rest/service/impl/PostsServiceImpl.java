@@ -8,6 +8,7 @@ import com.qxczh.common.entity.Label;
 import com.qxczh.common.entity.Posts;
 import com.qxczh.common.entity.User;
 import com.qxczh.common.exception.ServiceProcessException;
+import com.qxczh.rest.service.AIAuditService;
 import com.qxczh.rest.service.PostsService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -33,6 +34,9 @@ public class PostsServiceImpl extends BaseServiceImpl<PostsDao, Posts> implement
     @Autowired
     private UserDao userDao;
 
+    @Autowired
+    private AIAuditService aiAuditService;
+
     @Transactional
     @Override
     public void savePosts(Posts posts, Integer labelId, User user) {
@@ -40,6 +44,11 @@ public class PostsServiceImpl extends BaseServiceImpl<PostsDao, Posts> implement
             Label label = labelDao.findOne(labelId);
 
             if (label == null) throw new ServiceProcessException("标签不存在!");
+
+            // AI审核帖子内容
+            int auditStatus = aiAuditService.auditPosts(posts);
+            String auditResult = aiAuditService.getAuditResult();
+
             //标签的帖子数量+1
             Integer postsCount = label.getPostsCount();
             label.setPostsCount(++postsCount);
@@ -49,6 +58,9 @@ public class PostsServiceImpl extends BaseServiceImpl<PostsDao, Posts> implement
             posts.setLabel(label);
             posts.setInitTime(new Date());
             posts.setUser(user);
+            posts.setAuditStatus(auditStatus);
+            posts.setAuditResult(auditResult);
+            posts.setAuditTime(new Date());
             repository.save(posts);
         } catch (ServiceProcessException e) {
             throw e;
