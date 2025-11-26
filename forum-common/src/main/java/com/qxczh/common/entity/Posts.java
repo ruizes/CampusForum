@@ -52,6 +52,19 @@ public class Posts implements Serializable {
     @Column(name = "reply_count")
     private int replyCount = 0;
 
+    //审核状态：0-待审核，1-审核通过，2-审核驳回
+    @Column(name = "audit_status")
+    private int auditStatus = 0;
+
+    //审核结果：通过/驳回的具体原因
+    @Column(name = "audit_result")
+    private String auditResult;
+
+    //审核时间
+    @Column(name = "audit_time")
+    @JsonFormat(pattern = Constants.DATETIME_FORMAT, timezone = "GMT+8")
+    private Date auditTime;
+
 
     public Integer getId() {
         return id;
@@ -125,6 +138,30 @@ public class Posts implements Serializable {
         this.replyCount = replyCount;
     }
 
+    public int getAuditStatus() {
+        return auditStatus;
+    }
+
+    public void setAuditStatus(int auditStatus) {
+        this.auditStatus = auditStatus;
+    }
+
+    public String getAuditResult() {
+        return auditResult;
+    }
+
+    public void setAuditResult(String auditResult) {
+        this.auditResult = auditResult;
+    }
+
+    public Date getAuditTime() {
+        return auditTime;
+    }
+
+    public void setAuditTime(Date auditTime) {
+        this.auditTime = auditTime;
+    }
+
     @Override
     public String toString() {
         return "Posts{" +
@@ -137,6 +174,9 @@ public class Posts implements Serializable {
                 ", good=" + good +
                 ", user=" + user +
                 ", replyCount=" + replyCount +
+                ", auditStatus=" + auditStatus +
+                ", auditResult='" + auditResult + '\'' +
+                ", auditTime=" + auditTime +
                 '}';
     }
 }
