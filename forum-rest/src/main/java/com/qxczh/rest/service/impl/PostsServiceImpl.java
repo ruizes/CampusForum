@@ -9,6 +9,7 @@ import com.qxczh.common.entity.Posts;
 import com.qxczh.common.entity.User;
 import com.qxczh.common.exception.ServiceProcessException;
 import com.qxczh.rest.service.PostsService;
+import com.qxczh.rest.service.AuditService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -33,10 +34,20 @@ public class PostsServiceImpl extends BaseServiceImpl<PostsDao, Posts> implement
     @Autowired
     private UserDao userDao;
 
+    @Autowired
+    private AuditService auditService;
+
     @Transactional
     @Override
     public void savePosts(Posts posts, Integer labelId, User user) {
         try {
+            // 先进行AI审核
+            com.qxczh.common.entity.AuditRecord auditRecord = auditService.auditPosts(posts);
+            if (auditRecord.getResult() == 1) {
+                // 审核不通过，拦截帖子
+                throw new ServiceProcessException("帖子包含违规内容，已被拦截: " + auditRecord.getReason());
+            }
+
             Label label = labelDao.findOne(labelId);
 
             if (label == null) throw new ServiceProcessException("标签不存在!");
